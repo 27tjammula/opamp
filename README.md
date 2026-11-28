@@ -26,6 +26,15 @@ gain-bandwidth** and a **12× margin on 3-dB bandwidth**.
 
 All figures are simulated on the 180 nm GPDK process at $V_{DD}$ = 1.8 V driving a 10 pF load.
 
+![Optimized design schematic](figures/opamp_C/opamp_C.png)
+
+*Final design: PMOS input pair, NMOS second stage, and an NMOS nulling transistor biased in
+triode in series with the 1.45 pF compensation capacitor.*
+
+![Open-loop gain and phase](figures/opamp_C/opamp_C_ac_plot.png)
+
+*Open-loop response: 62.80 dB DC gain, 342.7 MHz unity-gain frequency, 62.55° phase margin.*
+
 ---
 
 ## The engineering problem
@@ -109,28 +118,6 @@ extracted small-signal parameters — is the method the project actually validat
 
 ---
 
-## Repository contents
-
-```
-opamp/                    Cadence library (OpenAccess)
-├── opamp_A/              Baseline two-stage, L = 0.54 µm, Cc = 3 pF
-├── opamp_B/              Intermediate optimization, nulling resistor, Cc = 2.5 pF
-├── opamp_C/              Final design, PMOS input / NMOS output, Cc = 1.45 pF
-├── opamp_A_tb_dc/        DC operating point and power
-├── opamp_A_tb_ac/        Open-loop gain, bandwidth, phase margin
-├── opamp_A_tb_icmr/      Input common-mode range sweep
-├── opamp_A_tb_cmrr_dm/   Differential-mode gain
-├── opamp_A_tb_cmrr_cm/   Common-mode gain
-└── opamp_A_tb_slew/      Unity-gain buffer step response
-```
-
-**Process:** 180 nm GPDK · $\mu_nC_{ox}$ = 400 µA/V², $\mu_pC_{ox}$ = 85 µA/V²,
-$|V_{t0}|$ = 0.45 V, $C_{ox}$ = 8.42 fF/µm²
-**Constraints:** $V_{DD}$ = 1.8 V, $C_L$ = 10 pF, $C_c \leq$ 5 pF, $I_{ref} \leq$ 60 µA,
-$P \leq$ 3 mW
-
----
-
 ## Measurement methodology
 
 | Testbench | Analysis | Metric |
@@ -145,6 +132,37 @@ Slew rate is reported as the **slower** edge. ICMR is defined as the span over w
 gain holds above the 60 dB specification, which couples it to the gain margin — a subtlety that
 cost the baseline design most of its input range.
 
+### Simulated results, optimized design
+
+| | |
+|---|---|
+| ![DC operating point](figures/opamp_C/opamp_C_dc_annotated_schem.png) | ![ICMR sweep](figures/opamp_C/opamp_C_icmr_plot.png) |
+| Annotated DC operating point — all devices in saturation, 1.591 mA total | Differential gain vs. $V_{cm}$ — 0.954 V above the 60 dB threshold |
+| ![CMRR](figures/opamp_C/opamp_C_cmrr_plot.png) | ![Slew rate](figures/opamp_C/opamp_C_slew_plot.png) |
+| Differential and common-mode gain — 70.15 dB rejection at DC | Unity-gain buffer step response — 70.2 V/µs on the limiting edge |
+
+---
+
+## Repository contents
+
+```
+.                       Cadence library (OpenAccess), repo root
+├── opamp_A/            Baseline two-stage, L = 0.54 µm, Cc = 3 pF
+├── opamp_B/            Intermediate optimization, nulling resistor, Cc = 2.5 pF
+├── opamp_C/            Final design, PMOS input / NMOS output, Cc = 1.45 pF
+├── opamp_A_tb_*/       Baseline testbenches: dc, ac, icmr, cmrr_dm, cmrr_cm, slew
+├── opamp_C_tb_*/       Optimized testbenches, same six
+└── figures/
+    ├── opamp_A/        Baseline schematics and simulation results
+    ├── opamp_B/        Intermediate design figures
+    └── opamp_C/        Optimized design figures
+```
+
+**Process:** 180 nm GPDK · $\mu_nC_{ox}$ = 400 µA/V², $\mu_pC_{ox}$ = 85 µA/V²,
+$|V_{t0}|$ = 0.45 V, $C_{ox}$ = 8.42 fF/µm²
+**Constraints:** $V_{DD}$ = 1.8 V, $C_L$ = 10 pF, $C_c \leq$ 5 pF, $I_{ref} \leq$ 60 µA,
+$P \leq$ 3 mW
+
 ---
 
 ## Tools
@@ -158,3 +176,4 @@ Cadence Virtuoso IC618 · Spectre · 180 nm GPDK · ADE L
 - T. C. Carusone, D. Johns and K. Martin, *Analog Integrated Circuit Design*, 2nd ed. — device
   equations, output-stage topology
 - B. Razavi, *Design of Analog CMOS Integrated Circuits*, 2nd ed. — current-mirror pole-zero pair
+- 
